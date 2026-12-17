@@ -15,12 +15,12 @@ object DeviceIdentityKeyManager {
     }
 
     @Suppress("UNUSED_PARAMETER")
-    fun getPublicIdentityKey(context: Context? = null): String {
-        return Base64.encodeToString(keyPair.public.encoded, Base64.NO_WRAP)
+    fun getPublicIdentityKey(context: Context? = null): ByteArray {
+        return keyPair.public.encoded
     }
 
-    fun getPublicIdentityKey(): String {
-        return Base64.encodeToString(keyPair.public.encoded, Base64.NO_WRAP)
+    fun getPublicIdentityKey(): ByteArray {
+        return keyPair.public.encoded
     }
 
     fun signWithDeviceIdentity(data: ByteArray): String {
@@ -34,8 +34,12 @@ object DeviceIdentityKeyManager {
         return signWithDeviceIdentity(data.toByteArray(Charsets.UTF_8))
     }
 
-    fun computeFingerprint(input: String): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(input.toByteArray(Charsets.UTF_8))
+    fun computeFingerprint(input: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(input)
         return digest.joinToString(":") { "%02X".format(it) }.take(23)
+    }
+
+    fun computeFingerprint(input: String): String {
+        return computeFingerprint(input.toByteArray(Charsets.UTF_8))
     }
 }
