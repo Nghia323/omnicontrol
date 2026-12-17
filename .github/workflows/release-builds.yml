@@ -105,3 +105,5 @@ jobs:
             release-assets/app-arm64-v8a-release.apk
             release-assets/app-universal-release.apk
             release-assets/app-release.aab
+
+
