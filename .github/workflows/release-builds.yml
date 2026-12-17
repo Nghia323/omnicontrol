@@ -78,13 +78,15 @@ jobs:
           OMNI_KEY_ALIAS: ${{ secrets.OMNI_KEY_ALIAS }}
           OMNI_KEY_PASS: ${{ secrets.OMNI_KEY_PASS }}
         run: gradle assembleRelease bundleRelease --no-daemon -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m"
+      - name: List Built Android Outputs
+        run: find android-client/app/build/outputs -type f \( -name "*.apk" -o -name "*.aab" \)
       - uses: actions/upload-artifact@v4
         with:
           name: android-packages
           path: |
-            android-client/app/build/outputs/apk/release/*.apk
-            android-client/app/build/outputs/apk/release/*.apk
-            android-client/app/build/outputs/bundle/release/app-release.aab
+            android-client/app/build/outputs/**/*.apk
+            android-client/app/build/outputs/**/*.aab
+          if-no-files-found: warn
 
   publish-github-release:
     name: Publish GitHub Release
@@ -97,6 +99,8 @@ jobs:
         with:
           path: release-assets
           merge-multiple: true
+      - name: List Release Assets
+        run: find release-assets -type f
       - name: Create GitHub Release with Installers
         uses: softprops/action-gh-release@v2
         with:
@@ -104,10 +108,5 @@ jobs:
           files: |
             release-assets/OmniControlAgent-windows-x64.msi
             release-assets/OmniControlAgent-macos-universal.dmg
-            release-assets/*.apk
-            release-assets/*.apk
-            release-assets/app-release.aab
-
-
-
-
+            release-assets/**/*.apk
+            release-assets/**/*.aab
