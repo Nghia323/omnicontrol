@@ -1,0 +1,1 @@
+D:\OmniControl\desktop-agent\target\debug\omnicontrol-desktop-agent.exe: D:\OmniControl\desktop-agent\src\dxgi_capture.rs D:\OmniControl\desktop-agent\src\main.rs D:\OmniControl\desktop-agent\src\windows_service.rs

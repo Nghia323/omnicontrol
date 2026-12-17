@@ -1,4 +1,4 @@
-#![cfg(windows)]
+﻿#![cfg(windows)]
 
 use anyhow::{Context, Result};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -41,10 +41,10 @@ impl DxgiScreenStreamer {
             .name("dxgi-nvenc-zero-copy".into())
             .spawn(move || {
                 if let Err(e) = dxgi_capture_loop(video_track, rt_handle, running_clone, target_fps) {
-                    error!("Luồng DXGI Zero-Copy dừng đột ngột: {e:?}");
+                    error!("Luá»“ng DXGI Zero-Copy dá»«ng Ä‘á»™t ngá»™t: {e:?}");
                 }
             })
-            .context("Không thể khởi tạo luồng dxgi-nvenc-zero-copy")?;
+            .context("KhÃ´ng thá»ƒ khá»Ÿi táº¡o luá»“ng dxgi-nvenc-zero-copy")?;
 
         Ok(Self { running })
     }
@@ -84,7 +84,7 @@ fn create_duplication_context() -> Result<DuplicationContext> {
             None,
             Some(&mut context),
         )
-        .context("Không thể tạo D3D11 Device cho DXGI Duplication")?;
+        .context("KhÃ´ng thá»ƒ táº¡o D3D11 Device cho DXGI Duplication")?;
 
         let device = device.unwrap();
         let context = context.unwrap();
@@ -93,17 +93,16 @@ fn create_duplication_context() -> Result<DuplicationContext> {
         let adapter: IDXGIAdapter1 = dxgi_device.GetAdapter()?.cast()?;
         let output: IDXGIOutput = adapter
             .EnumOutputs(0)
-            .context("Không tìm thấy màn hình đầu ra DXGI index 0")?;
+            .context("KhÃ´ng tÃ¬m tháº¥y mÃ n hÃ¬nh Ä‘áº§u ra DXGI index 0")?;
         let output1: IDXGIOutput1 = output.cast()?;
 
-        let mut desc: DXGI_OUTPUT_DESC = std::mem::zeroed();
-        output.GetDesc(&mut desc)?;
+        let desc = output.GetDesc()?;
         let width = ((desc.DesktopCoordinates.right - desc.DesktopCoordinates.left).max(2) as u32) & !1;
         let height = ((desc.DesktopCoordinates.bottom - desc.DesktopCoordinates.top).max(2) as u32) & !1;
 
         let duplication = output1
             .DuplicateOutput(&device)
-            .context("DuplicateOutput thất bại")?;
+            .context("DuplicateOutput tháº¥t báº¡i")?;
 
         let tex_desc = D3D11_TEXTURE2D_DESC {
             Width: width,
@@ -141,7 +140,7 @@ fn dxgi_capture_loop(
     target_fps: u32,
 ) -> Result<()> {
     let mut dup_ctx = create_duplication_context()?;
-    info!("DXGI Desktop Duplication khởi chạy {}x{} @ {} FPS", dup_ctx.width, dup_ctx.height, target_fps);
+    info!("DXGI Desktop Duplication khá»Ÿi cháº¡y {}x{} @ {} FPS", dup_ctx.width, dup_ctx.height, target_fps);
     let wait_timeout_ms = (1000 / target_fps.max(1)).max(10);
 
     while running.load(Ordering::Relaxed) {
@@ -156,12 +155,12 @@ fn dxgi_capture_loop(
             }
             Ok(None) => {}
             Err(err_code) if err_code == DXGI_ERROR_ACCESS_LOST.0 => {
-                warn!("Mất quyền truy cập DXGI (DXGI_ERROR_ACCESS_LOST), đang tái tạo ngữ cảnh...");
+                warn!("Máº¥t quyá»n truy cáº­p DXGI (DXGI_ERROR_ACCESS_LOST), Ä‘ang tÃ¡i táº¡o ngá»¯ cáº£nh...");
                 thread::sleep(Duration::from_millis(250));
                 dup_ctx = create_duplication_context()?;
             }
             Err(other_code) => {
-                warn!("Lỗi AcquireNextFrame DXGI (HRESULT=0x{:08X})", other_code as u32);
+                warn!("Lá»—i AcquireNextFrame DXGI (HRESULT=0x{:08X})", other_code as u32);
                 thread::sleep(Duration::from_millis(50));
             }
         }
