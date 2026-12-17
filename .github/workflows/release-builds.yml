@@ -82,8 +82,8 @@ jobs:
         with:
           name: android-packages
           path: |
-            android-client/app/build/outputs/apk/release/app-arm64-v8a-release.apk
-            android-client/app/build/outputs/apk/release/app-universal-release.apk
+            android-client/app/build/outputs/apk/release/*.apk
+            android-client/app/build/outputs/apk/release/*.apk
             android-client/app/build/outputs/bundle/release/app-release.aab
 
   publish-github-release:
@@ -104,8 +104,9 @@ jobs:
           files: |
             release-assets/OmniControlAgent-windows-x64.msi
             release-assets/OmniControlAgent-macos-universal.dmg
-            release-assets/app-arm64-v8a-release.apk
-            release-assets/app-universal-release.apk
+            release-assets/*.apk
+            release-assets/*.apk
             release-assets/app-release.aab
+
 
 
